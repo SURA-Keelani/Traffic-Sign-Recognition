@@ -1,2 +1,1 @@
-Evaluation generates model-specific metrics, confusion matrices and classification reports.
-Training generates training_history.csv. No new scores are claimed before a real run.
+Evaluation generates model-specific metrics, confusion matrices and classification reports. The verified December 27, 2026 evaluation of the recovered model is committed in [legacy_classifier/](legacy_classifier/). See [metrics.json](legacy_classifier/metrics.json) for the exact model SHA-256 and scores. Training generates training_history.csv; the reconstructed training pipeline has not yet been run end to end.

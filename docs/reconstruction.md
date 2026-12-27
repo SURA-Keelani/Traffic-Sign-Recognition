@@ -21,5 +21,4 @@ docs/original, legacy/code and models/legacy.
 Python syntax compilation and six lightweight unit tests passed in the
 development environment, including archive recovery with byte-for-byte
 comparison. The model archive's Git blob hash matched the original.
-TensorFlow and Streamlit were not installed in that environment, so the actual
-model inference, training, full test-set metrics and UI require local verification.
+Subsequent Windows verification on December 27, 2026 confirmed the recovered model loaded in TensorFlow, evaluated the official GTSRB test manifest (12,630 samples; 97.31% accuracy), and ran Streamlit successfully. Four uploaded sign examples and one camera snapshot were classified correctly. The test metrics and confusion matrix are committed under results/legacy_classifier. The fresh training pipeline and continuous webcam CLI have not yet been run end to end. The archive's exact training lineage remains unknown.

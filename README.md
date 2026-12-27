@@ -2,6 +2,10 @@
 
 **Computer Vision · Deep Learning · GTSRB · Educational robotics prototype**
 
+![RoboCar project concept cover](https://raw.githubusercontent.com/SURA-Keelani/SURA-Keelani.github.io/main/assets/images/projects/robo-car.png)
+
+[![Test accuracy](https://img.shields.io/badge/GTSRB_test_accuracy-97.31%25-22c55e)](results/legacy_classifier/metrics.json) [![Classes](https://img.shields.io/badge/classes-43-38bdf8)](#architecture) [![Python](https://img.shields.io/badge/Python-3.12-blue)](#quick-start-windows-powershell-python-312)
+
 A reconstructed, reproducible traffic-sign classifier based on the original DA 480
 project. The CNN classifies a cropped RGB image into one of 43 German Traffic Sign
 Recognition Benchmark (GTSRB) categories. The new application supports image upload,
@@ -17,13 +21,39 @@ camera snapshots and a local webcam preview, with a text-only response simulatio
 | Original CNN architecture | Verified from archived Keras configuration: 43 × 43 × 3 → 43 classes |
 | Original notebook test accuracy | 96.52% (historical notebook output; not a fresh result) |
 | Original model archive | Recovered byte-for-byte from Git; Keras 3.5.0 metadata |
-| Refactored pipeline and UI | Implemented; live TensorFlow/Streamlit verification pending |
-| Independent evaluation | Pending a local run on the official test manifest |
+| Refactored inference and UI | Tested locally on Windows with Python 3.12.16; four uploads and one camera snapshot |
+| Recovered model evaluation | 97.31% accuracy on 12,630 official GTSRB test images |
+| New training pipeline | Implemented; full retraining not yet run |
+| Live webcam CLI | Implemented; not separately tested |
 | Physical robot integration | Original hardware code unavailable; simulation only |
 
 The original notebook's test output is 0.9651623368263245. That score belongs to
 the notebook run; it has not been independently attributed to the saved archive.
-No new accuracy is claimed.
+The recovered archive was separately evaluated on the GTSRB test manifest on December 27, 2026. The training lineage of the saved weights is not fully documented, so this is not proof of a strictly independent holdout or improvement over the historical run.
+
+## Verified evaluation
+
+| Metric | Result |
+| --- | ---: |
+| Test accuracy | **97.31%** |
+| Correct predictions | 12,290 / 12,630 |
+| Macro F1 | 95.91% |
+| Weighted F1 | 97.26% |
+| Log loss | 0.2003 |
+
+[Metrics JSON](results/legacy_classifier/metrics.json) · [Per-class report](results/legacy_classifier/classification_report.csv) · [Confusion matrix CSV](results/legacy_classifier/confusion_matrix.csv)
+
+![Confusion matrix on the GTSRB test manifest](results/legacy_classifier/confusion_matrix.png)
+
+## Local Streamlit demo
+
+| Stop (14) | Turn right ahead (33) |
+| --- | --- |
+| ![Stop prediction](assets/demo/stop.webp) | ![Right-turn prediction](assets/demo/right.webp) |
+| Turn left ahead (34) | Ahead only (35) |
+| ![Left-turn prediction](assets/demo/left.webp) | ![Straight-ahead prediction](assets/demo/ahead.webp) |
+
+All four uploaded sign examples were correctly classified with displayed scores of 100.0% (rounded). A laptop camera snapshot of a stop sign displayed on a phone was also classified correctly, with a 98.9% displayed score. These are five demonstrations, not a representative accuracy estimate. The camera snapshot is not published to avoid exposing personal surroundings. The application was tested locally, not deployed publicly.
 
 ## Architecture
 
@@ -38,7 +68,7 @@ flowchart LR
 ```
 
 The architecture has three convolution/pooling blocks, a dense layer, dropout
-and a 43-way softmax. The original camera's 64×64 input and incorrect class IDs
+and a 43-way softmax (246,379 parameters). The original camera's 64×64 input and incorrect class IDs
 are corrected. Class IDs follow GTSRB order, including Stop = 14, right-turn = 33,
 left-turn = 34, and ahead-only = 35.
 
@@ -51,7 +81,8 @@ src/                   configuration, preprocessing, models, prediction,
 tests/                 lightweight unit tests
 models/legacy/         original model archive (unchanged)
 data/                  dataset instructions
-results/               generated metrics and figures
+assets/demo/           local UI test screenshots
+results/               verified metrics and figures
 docs/original/         original reports, slides and rubric
 legacy/code/           original notebook and camera script
 .streamlit/            dark UI theme
@@ -113,7 +144,7 @@ Dataset copies and generated model files are ignored by default.
 - The classifier expects one centered, cropped sign; it cannot locate signs in full scenes.
 - Softmax scores are uncalibrated and a threshold does not guarantee rejection of unfamiliar images.
 - The original notebook used a random validation split, so adjacent frames could leak across splits.
-- The original archive's exact training lineage and compatibility with live inference have not yet been independently verified.
+- The original archive's exact training lineage is not independently verified; inference is verified locally. The reconstructed training pipeline and continuous webcam CLI remain untested end to end.
 - German benchmark results do not establish performance on Jordanian roads or other environments.
 - The simulated scenario is a descriptive label, not an actuator command or driving recommendation.
 
